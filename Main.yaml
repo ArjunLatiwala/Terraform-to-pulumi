@@ -1,0 +1,49 @@
+configuration:
+  awsRegion:
+    type: string
+    default: us-east-1
+  environment:
+    type: string
+    default: dev
+  projectName:
+    type: string
+  tags:
+    type: map(string)
+    default:
+      Environment: dev
+      Terraform: 'true'
+  instanceCount:
+    type: number
+    default: 1
+  enableMonitoring:
+    type: bool
+    default: true
+resources:
+  webSg:
+    type: aws:ec2:SecurityGroup
+    name: web_sg
+    properties:
+      name: web-sg
+      ingress:
+        - fromPort: 22
+          toPort: 22
+          protocol: tcp
+          cidrBlocks:
+            - 0.0.0.0/0
+        - fromPort: 80
+          toPort: 80
+          protocol: tcp
+          cidrBlocks:
+            - 0.0.0.0/0
+  webServer:
+    type: aws:ec2:Instance
+    name: web_server
+    properties:
+      ami: ${ami}
+      instanceType: t2.micro
+      vpcSecurityGroupIds:
+        - ${webSg.id}
+      tags:
+        Name: TerraformWebServer
+outputs:
+  instancePublicIp: ${webServer.publicIp}
